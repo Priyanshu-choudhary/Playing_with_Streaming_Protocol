@@ -1,6 +1,8 @@
+
 -----
 
-## 📡 Playing on Local LAN with Different Settings (RTP/RTSP)
+
+### 📡 Playing on Local LAN with Different Settings (RTP/RTSP)
 
 This section provides pipelines for testing high-performance video streaming over a local area network (LAN) using **RTP** (direct push) and **RTSP** (client/server model).
 
@@ -17,7 +19,7 @@ This is the standard pipeline to receive the **H.264** stream.
 ```bash
 # Must run first. Listens for the H.264 RTP stream on port 5000.
 gst-launch-1.0 -v udpsrc port=5000 caps="application/x-rtp, media=video, encoding-name=H264, payload=96" ! \
-  rtph264depay ! avdec_h264 ! autovideosink sync=false
+  rtph264depay ! avdec_h264 ! autovideosink sync=false
 ```
 
 #### **Transmitter Pipelines (RTP H.264)**
@@ -42,10 +44,10 @@ This pipeline sets up the Jetson as an RTSP server, streaming from a standard V4
 # Server runs on the Jetson, streaming H.264 @ 640x480.
 gst-rtsp-launch \
 "( v4l2src device=/dev/video0 ! \
-  video/x-raw, width=640, height=480, framerate=30/1 ! \
-  videoconvert ! \
-  x264enc tune=zerolatency bitrate=1000 speed-preset=ultrafast ! \
-  rtph264pay name=pay0 pt=96 )"
+  video/x-raw, width=640, height=480, framerate=30/1 ! \
+  videoconvert ! \
+  x264enc tune=zerolatency bitrate=1000 speed-preset=ultrafast ! \
+  rtph264pay name=pay0 pt=96 )"
 ```
 
 #### **RTSP Client Example (Receiver/PC)**
@@ -76,14 +78,14 @@ To maximize efficiency and quality at low bitrates, use the Jetson's powerful **
 
 ```bash
 gst-launch-1.0 v4l2src device=/dev/video0 ! \
-  image/jpeg, width=1280, height=720, framerate=30/1 ! \
-  jpegdec ! \
-  videorate ! video/x-raw,framerate=15/1 ! \
-  nvvidconv ! 'video/x-raw(memory:NVMM), format=NV12' ! \
-  nvv4l2h265enc bitrate=500000 control-rate=1 maxperf-enable=1 \
-    preset-level=1 iframeinterval=15 insert-sps-pps=1 ! \
-  h265parse ! rtph265pay pt=96 ! \
-  udpsink host=10.170.119.113 port=5000 sync=false async=false
+  image/jpeg, width=1280, height=720, framerate=30/1 ! \
+  jpegdec ! \
+  videorate ! video/x-raw,framerate=15/1 ! \
+  nvvidconv ! 'video/x-raw(memory:NVMM), format=NV12' ! \
+  nvv4l2h265enc bitrate=500000 control-rate=1 maxperf-enable=1 \
+    preset-level=1 iframeinterval=15 insert-sps-pps=1 ! \
+  h265parse ! rtph265pay pt=96 ! \
+  udpsink host=10.170.119.113 port=5000 sync=false async=false
 ```
 
 ##### **✅ 2. HIGH-BANDWIDTH / BEST QUALITY Pipeline for 1080p**
@@ -92,15 +94,15 @@ gst-launch-1.0 v4l2src device=/dev/video0 ! \
 
 ```bash
 gst-launch-1.0 v4l2src device=/dev/video0 ! \
-  image/jpeg, width=1920, height=1080, framerate=30/1 ! \
-  jpegdec ! \
-  videorate ! video/x-raw,framerate=15/1 ! \
-  nvvidconv ! 'video/x-raw(memory:NVMM), format=NV12' ! \
-  nvv4l2h265enc bitrate=2000000 maxperf-enable=1 \
-    iframeinterval=45 preset-level=1 control-rate=1 \
-    insert-sps-pps=1 qp-range="18,35:18,35:18,35" ! \
-  h265parse ! rtph265pay pt=96 ! \
-  udpsink host=10.170.119.113 port=5000
+  image/jpeg, width=1920, height=1080, framerate=30/1 ! \
+  jpegdec ! \
+  videorate ! video/x-raw,framerate=15/1 ! \
+  nvvidconv ! 'video/x-raw(memory:NVMM), format=NV12' ! \
+  nvv4l2h265enc bitrate=2000000 maxperf-enable=1 \
+    iframeinterval=45 preset-level=1 control-rate=1 \
+    insert-sps-pps=1 qp-range="18,35:18,35:18,35" ! \
+  h265parse ! rtph265pay pt=96 ! \
+  udpsink host=10.170.119.113 port=5000
 ```
 
 #### **PC Receiver for H.265 Streams**
@@ -116,6 +118,7 @@ gst-launch-1.0 -v udpsrc port=5000 caps="application/x-rtp, media=video, encodin
 ```bash
 gst-launch-1.0 -v udpsrc port=5000 caps="application/x-rtp, media=video, encoding-name=H265, payload=96" ! rtph265depay ! h265parse ! avdec_h265 ! videoconvert ! fpsdisplaysink text-overlay=true sync=false
 ```
+
 -----
 
 # 🎥 Jetson Live Streaming Pipelines & Low-Latency Relay
@@ -155,12 +158,12 @@ This pipeline uses the efficient **H.265 (HEVC)** hardware encoder (`nvv4l2h265e
 # SENDER: Jetson CSI Camera (H.265/HEVC @ 720p, 15 FPS, 500 kbps)
 # NOTE: Replace OME_PUBLIC_IP and the streamid in the URI
 gst-launch-1.0 nvarguscamerasrc ! \
-  'video/x-raw(memory:NVMM), width=1280, height=720, format=NV12, framerate=30/1' ! \
-  nvvidconv ! 'video/x-raw(memory:NVMM), format=NV12' ! \
-  nvv4l2h265enc bitrate=500000 maxperf-enable=1 control-rate=1 insert-sps-pps=1 ! \
-  h265parse ! \
-  mpegtsmux name=mux ! \
-  srtsink uri="srt://OME_PUBLIC_IP:9999?mode=caller&streamid=live/app/jetsonstream" latency=100000 (100ms)
+  'video/x-raw(memory:NVMM), width=1280, height=720, format=NV12, framerate=30/1' ! \
+  nvvidconv ! 'video/x-raw(memory:NVMM), format=NV12' ! \
+  nvv4l2h265enc bitrate=500000 maxperf-enable=1 control-rate=1 insert-sps-pps=1 ! \
+  h265parse ! \
+  mpegtsmux name=mux ! \
+  srtsink uri="srt://OME_PUBLIC_IP:9999?mode=caller&streamid=live/app/jetsonstream" latency=100000 (100ms)
 ```
 
 **Key Option:** `latency=100000` sets the SRT latency buffer to 100 milliseconds (ms), a good low-latency starting point.
@@ -174,7 +177,7 @@ You can play the SRT stream directly in **VLC Media Player** or `ffplay` on your
 # Open VLC -> Media -> Open Network Stream: srt://OME_PUBLIC_IP:9999?mode=listener&streamid=live/app/jetsonstream
 # Or using GStreamer:
 gst-launch-1.0 srtsrc uri="srt://OME_PUBLIC_IP:9999?mode=listener&streamid=live/app/jetsonstream" ! \
-  tsdemux ! h265parse ! avdec_h265 ! autovideosink sync=false
+  tsdemux ! h265parse ! avdec_h265 ! autovideosink sync=false
 ```
 
 -----
@@ -235,7 +238,4 @@ When using `nvv4l2h26*enc`, these parameters are crucial for minimizing delay:
 
 -----
 
-
-
-
-
+Would you like me to check any specific pipeline commands for GStreamer syntax, or help you find a diagram illustrating a streaming architecture?
