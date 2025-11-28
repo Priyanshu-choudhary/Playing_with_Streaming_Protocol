@@ -59,7 +59,7 @@ gst-launch-1.0 -v rtspsrc location=rtsp://10.185.130.116:8554/cam1 ! decodebin !
 
 -----
 
-### 3\. ✅ H.265 (HEVC) Hardware Encoder on Jetson
+### 3\. ✅ H.265 (HEVC) Hardware Encoder RTP on Jetson
 
 To maximize efficiency and quality at low bitrates, use the Jetson's powerful **H.265 (HEVC)** hardware encoder.
 
